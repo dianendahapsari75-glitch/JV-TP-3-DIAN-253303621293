@@ -1,44 +1,39 @@
-## TP12 - Sprint #5: Layout MainWindow v0.5
+## TP14 - Form Input dan Validasi (Character Manager v0.6)
 
-## Tampilan
-Ukuran awal:
+## Screenshot
+Error nama kosong:
 
-![Ukuran awal](screenshot/tp12-awal.png)
+![Error nama kosong](screenshot/tp14-error-kosong.png)
 
-Jendela dilebarkan:
+Error nama duplikat:
 
-![Jendela dilebarkan](screenshot/tp12-lebar.png)
+![Error nama duplikat](screenshot/tp14-error-duplikat.png)
 
-Jendela dikecilkan sampai scrollbar tampak:
+Sukses, kartu baru tampil di daftar:
 
-![Jendela dikecilkan](screenshot/tp12-kecil.png)
+![Sukses dengan kartu baru](screenshot/tp14-sukses.png)
 
-## Bagian A - Struktur layout
-MainWindow v0.5 memakai BorderLayout dengan empat wilayah terisi: header di NORTH, daftar karakter berscroll di CENTER, legenda role di EAST, dan bar status di SOUTH. Daftar karakter berada dalam JScrollPane, kartu ditambahkan ke panel (bukan ke scroll pane), dan scroll.setPreferredSize terpasang agar jendela tidak membengkak saat data banyak. Legenda memakai BoxLayout Y_AXIS yang target container-nya adalah panel legenda sendiri, dengan strut sebagai spasi tetap dan glue untuk mendorong chip ke atas, dan chip dibuat dari CharacterType.values() sehingga otomatis ikut bertambah jika role baru ditambahkan. Tidak ada setLayout(null) dan tidak ada nilai warna atau font yang ditulis langsung di MainWindow, karena semuanya diambil dari AppTheme. Package model tidak berubah dibandingkan Sprint #4, dibuktikan dengan git diff yang kosong.
+## Lokasi aturan validasi
+Aturan MAGE tidak boleh di atas level 60 ditaruh di Model (Character) karena itu aturan bisnis tentang data karakter, bukan soal cara mengetik. Dengan begitu aturan tetap berlaku untuk data yang tidak melewati form, dan form cukup menampilkan ex.getMessage() tanpa perubahan pada CharacterFormPanel. Batas 20 karakter di daftar ditaruh di Model (CharacterManager) karena hanya manager yang mengetahui jumlah isi daftar, sedangkan satu object Character tidak bisa memeriksanya dan View sebaiknya tidak menghitung sendiri. Larangan spasi ganda di dalam nama ditaruh di View (CharacterFormPanel.validateName) karena menyangkut cara pengguna mengetik, sehingga cukup ditolak dengan pesan yang mengarahkan perbaikan di dekat field yang bersangkutan.
 
-## Bagian B - Mini-Challenge
-Bar status di SOUTH memakai BorderLayout: teks status di WEST dan label versi "v0.5" di EAST. Layout ini dipilih karena kebutuhannya dua kutub kiri dan kanan, sama seperti header, sehingga teks tetap menempel kiri dan versi tetap menempel kanan berapa pun lebar jendela. Teks versi disimpan di satu konstanta VERSI yang dipakai untuk judul jendela dan label di bar status, jadi angka versi tidak tertulis di dua tempat.
+## Tabel uji
+|No | Input | Hasil diharapkan | Hasil nyata | Lapisan yang menangkap |
+|---|--    -|---|---|---|
+| 1 | Nama   kosong | Nama wajib diisi, border merah, fokus ke field nama | (isi) | View |
+| 2 | Nama   berisi spasi saja | Nama wajib diisi, karena trim() | (isi) | View |
+| 3 | Nama "Ab" | Nama harus 3-20 karakter | (isi) | View |
+| 4 | Nama "Ar@juna1" | Nama hanya huruf dan spasi | (isi) | View |
+| 5 | Nama "Ar  juna" (dua spasi) | Nama tidak boleh berisi spasi ganda | (isi) | View |
+| 6 | Nama "arjuna" (Arjuna sudah ada) | Nama sudah dipakai | (isi) | View, memanggil isNameTaken di Model |
+| 7 | MAGE, level 61, nama "Zed Dua" | MAGE tidak boleh level di atas 60 | (isi) | Model |
+| 8 | MAGE, level 60, nama "Zed Satu" | Sukses, kartu baru tampil | (isi) | Tidak ada, lolos |
+| 9 | Mengetik 100 di spinner level | Tidak diterima | (isi) | Komponen JSpinner dan commitEdit |
+| 10 | Menambah karakter ketika daftar penuh | Daftar penuh: maksimal 20 karakter | (isi) | Model |
 
-## Bagian B - Panel baru: statistik GridLayout 2x2
-Panel statistik berisi empat sel: total karakter, rata-rata level, level tertinggi beserta namanya, dan jumlah karakter level tinggi. Panel ini ditaruh di bawah header. Karena wilayah NORTH pada BorderLayout hanya bisa berisi satu komponen, header dan panel statistik dibungkus dalam satu panel yang juga ber-BorderLayout, lalu panel pembungkus itu yang dimasukkan ke NORTH.
+Catatan hasil nyata: (isi jika ada hasil yang berbeda dari harapan, lalu tulis tindakan perbaikannya. Contoh yang bisa dicek dari kode: setiap pesan dari Model selalu menandai spinner level dengan border merah, termasuk pesan "Daftar penuh" yang sebenarnya tidak berkaitan dengan level. Perbaikan yang direncanakan adalah membedakan jenis kesalahan Model sehingga field yang ditandai sesuai penyebabnya.)
 
-Layout yang dipilih adalah GridLayout 2x2 karena keempat statistik setara pentingnya dan perlu berukuran sama, sedangkan GridLayout membagi ruang menjadi sel yang persis sama besar dan tetap rapi saat jendela dilebarkan.
-
-Layout yang saya tolak:
-1. FlowLayout, karena lebar tiap sel mengikuti isi teksnya sehingga ukurannya tidak seragam, dan saat jendela menyempit sel-selnya turun ke baris berikutnya dengan susunan yang berubah-ubah.
-2. BoxLayout, karena untuk bentuk 2x2 harus dibuat dua baris yang masing-masing ber-BoxLayout dan lebar selnya tidak otomatis sama.
-3. Null layout (setLayout(null)), karena setiap posisi harus ditulis dengan koordinat piksel sehingga tidak ikut menyesuaikan saat ukuran jendela berubah.
-
-## Data karakter
-Total ada delapan karakter dengan level 5, 3, 10, 2, 7, 1, 6, dan 2, dengan role WARRIOR (2), MAGE (3), ARCHER (2), dan HEALER (1). Rata-rata level 4,5 dan level tertinggi 10 (Athena). Variasi ini membuat scrollbar teruji dan keempat chip role di legenda terlihat.
-
-## Pengamatan saat jendela diubah ukurannya
-| Tindakan                 | Hasil                                                                             |
-|---                       |---                                                                                |
-| Dilebarkan               | Daftar karakter di CENTER dan panel statistik ikut melebar. Legenda tetap selebar semula, dan "v0.5" tetap menempel di kanan bar status.                                                         |
-| Ditinggikan              | Daftar bertambah tinggi dan kartu tidak melar.                                    |
-| Dikecilkan               | Scrollbar vertikal muncul di area daftar. Saat lebar ikut dikecilkan, scrollbar horizontal juga muncul dan sebagian teks statistik terpotong.                                                  |
-| Disempitkan sampai batas | Jendela berhenti mengecil di ukuran minimum 560 x 380 karena setMinimumSize.      |
+## Kompromi sementara pada sprint ini
+Tombol Simpan memakai ActionListener minimal berupa lambda yang langsung memanggil onSave(), sehingga satu class menangani peristiwa, membaca input, dan memutuskan apa yang dilakukan, padahal pemisahan itu baru dibahas penuh di Pertemuan 9. Form juga memanggil manager.addCharacter() langsung dari View, sehingga View mengetahui cara kerja Model dan keduanya saling terikat. Kompromi ini dipilih agar alur validasi dan umpan balik bisa diuji lebih dulu, dan nantinya dirapikan dengan menaruh logika ini di perantara (Controller) sehingga View hanya meneruskan peristiwa.
 
 ## Bagian D
-Google Docs: [Klik di sini](https://docs.google.com/document/d/1wL43Y6Zo-HH6phTSrSfdW7UCGtMisnC6jIE0fXp3zsc/edit?usp=sharing)
+Google Docs: [Klik di sini](https://docs.google.com/document/d/1vtAFFo-Ib5FaMI1suDCLjX7u2ScYpY1Vp-vLQ5RRC94/edit?usp=sharing)

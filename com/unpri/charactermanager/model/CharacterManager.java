@@ -9,6 +9,7 @@ import java.util.ArrayList;
 public class CharacterManager {
 
     private ArrayList<Character> characterList;
+    public static final int MAKS_KARAKTER = 20;   // [BARU - TP14 Bagian B] batas jumlah karakter dalam daftar
 
     public CharacterManager() {
         this.characterList = new ArrayList<>();   // list kosong saat manager pertama dibuat
@@ -16,17 +17,37 @@ public class CharacterManager {
 
     /**
      * Menambahkan karakter baru ke dalam list.
-     * Menolak jika sudah ada karakter dengan nama yang sama (cek via equals()).
+     * Menolak jika sudah ada karakter dengan nama yang sama.
      * @return true jika berhasil ditambahkan, false jika ditolak karena duplikat
      */
     public boolean addCharacter(Character character) {
-        if (findByName(character.getName()) != null) {   // cek dulu apakah nama sudah ada
+        if (isNameTaken(character.getName())) {          // [DIUBAH - TP14] pemeriksaan duplikat satu pintu
             System.out.println("Gagal: karakter dengan nama '" + character.getName() + "' sudah ada!");
             return false;
+        }
+                if (characterList.size() >= MAKS_KARAKTER) {     // [BARU - TP14 Bagian B] daftar penuh
+            throw new IllegalArgumentException("Daftar penuh: maksimal " + MAKS_KARAKTER + " karakter");
         }
         characterList.add(character);
         System.out.println("Karakter '" + character.getName() + "' berhasil ditambahkan.");
         return true;
+    }
+
+    /**
+     * [BARU - TP14] Memeriksa apakah nama sudah dipakai karakter lain.
+     * Perbandingan tidak membedakan huruf besar dan kecil, dan spasi di tepi diabaikan.
+     * @return true jika nama sudah ada
+     */
+    public boolean isNameTaken(String name) {
+        if (name == null) {
+            return false;                                // nama kosong diperiksa di lapisan lain
+        }
+        for (Character c : characterList) {
+            if (c.getName().equalsIgnoreCase(name.trim())) {   // bandingkan ISI nama, bukan ==
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -62,40 +83,39 @@ public class CharacterManager {
     }
 
     /**
-     * Mengembalikan SALINAN list, bukan referensi asli —
+     * Mengembalikan SALINAN list, bukan referensi asli,
      * agar pemanggil tidak bisa mengubah data internal manager secara langsung.
      */
     public ArrayList<Character> getAllCharacters() {
-        return new ArrayList<>(characterList);        // defensive copy — lihat Halaman 7 untuk eksperimen
+        return new ArrayList<>(characterList);        // defensive copy
     }
 
-        // [BARU - TP5 Bagian B] menghitung rata-rata level semua karakter
+    // menghitung rata-rata level semua karakter
     public double getAverageLevel() {
-        if (characterList.isEmpty()) {            // list kosong: kembalikan 0 supaya tidak ada pembagian dengan nol
+        if (characterList.isEmpty()) {                // list kosong: kembalikan 0 supaya tidak ada pembagian dengan nol
             return 0;
         }
         int total = 0;
-        for (Character c : characterList) {       // jumlahkan level semua karakter
+        for (Character c : characterList) {           // jumlahkan level semua karakter
             total += c.getLevel();
         }
-        return (double) total / characterList.size();   // (double) agar hasilnya desimal, bukan dibulatkan
+        return (double) total / characterList.size(); // (double) agar hasilnya desimal, bukan dibulatkan
     }
 
-    // [BARU - TP5 Bagian B] mencari semua karakter dengan tipe tertentu
+    // mencari semua karakter dengan tipe tertentu
     public ArrayList<Character> findByType(CharacterType type) {
         ArrayList<Character> hasil = new ArrayList<>();   // list baru untuk menampung hasil
         for (Character c : characterList) {
-            if (c.getType() == type) {                    // enum dibandingkan dengan == (aman dan standar)
+            if (c.getType() == type) {                    // enum dibandingkan dengan ==
                 hasil.add(c);
             }
         }
-        return hasil;   
-        // kalau tidak ada yang cocok, list kosong (bukan null)
+        return hasil;                                     // kalau tidak ada yang cocok, list kosong (bukan null)
     }
-        /**
+
+    /**
      * Mencari karakter dengan attackPower tertinggi.
-     * Yang dikembalikan adalah SALINAN, bukan object asli di dalam list,
-     * sehingga perubahan di luar tidak memengaruhi data manager.
+     * Yang dikembalikan adalah SALINAN, bukan object asli di dalam list.
      * Jika attackPower sama, karakter yang lebih dulu ditambahkan yang dipilih.
      * @return salinan Character terkuat, atau null jika list kosong
      */
@@ -116,4 +136,4 @@ public class CharacterManager {
         return salinan;
     }
 
-}   // kurung kurawal penutup class CharacterManager
+}

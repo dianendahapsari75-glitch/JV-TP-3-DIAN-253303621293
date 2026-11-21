@@ -4,37 +4,68 @@ package com.unpri.charactermanager.model;
  * Merepresentasikan satu karakter dalam aplikasi Character Manager.
  * Menerapkan prinsip Encapsulation: semua atribut private,
  * akses hanya melalui getter/setter.
+ * [TP14] Class ini juga menjaga aturan datanya sendiri (nama, role, level),
+ * jadi data dari mana pun (form, file) tetap diperiksa.
  */
 public class Character {
 
-    // ===== ATRIBUT (private — tidak bisa diakses langsung dari luar class) =====
+    // ===== [BARU - TP14] ATURAN DATA: batas level disimpan sebagai konstanta =====
+    public static final int LEVEL_MIN = 1;     // level terkecil yang sah
+    public static final int LEVEL_MAX = 99;    // level terbesar yang sah
+    public static final int LEVEL_MAX_MAGE = 60;   // [BARU - TP14 Mini-Challenge] batas level khusus MAGE
+
+    // ===== ATRIBUT (private, tidak bisa diakses langsung dari luar class) =====
     private int id;
     private String name;
     private CharacterType type;
     private int level;
     private int hitPoints;
     private int attackPower;
-    private int mana;   // [BARU - TP3 Bagian B] atribut mana, private sesuai Encapsulation
+    private int mana;
 
     // ===== CONSTRUCTOR 1: untuk membuat karakter BARU =====
     // Dipakai saat user membuat karakter dari form (belum punya id dari database)
     public Character(String name, CharacterType type, int level) {
-        this.name = name;              // "this" merujuk ke atribut milik object ini
+        validasiData(name, type, level);             // [BARU - TP14] periksa DULU, sebelum atribut diisi
+        this.name = name.trim();                     // [DIUBAH - TP14] spasi di tepi nama dibuang
         this.type = type;
         this.level = level;
-        this.hitPoints = calculateBaseHP();      // HP dihitung otomatis dari level
-        this.attackPower = calculateBaseAttack(); // Attack dihitung otomatis dari level
+        this.hitPoints = calculateBaseHP();          // HP dihitung otomatis dari level
+        this.attackPower = calculateBaseAttack();    // Attack dihitung otomatis dari level
     }
 
     // ===== CONSTRUCTOR 2: untuk MEMUAT karakter dari database =====
     // Dipakai saat data sudah ada (id dan statistik sudah final dari DB)
     public Character(int id, String name, CharacterType type, int level, int hitPoints, int attackPower) {
+        validasiData(name, type, level);             // [BARU - TP14] data dari luar form juga harus sah
         this.id = id;
-        this.name = name;
+        this.name = name.trim();                     // [DIUBAH - TP14]
         this.type = type;
         this.level = level;
         this.hitPoints = hitPoints;
         this.attackPower = attackPower;
+    }
+
+    // ===== [BARU - TP14] PEMERIKSA DATA: satu pintu, dipakai kedua constructor =====
+    // Pesan error ditulis di sini sekali saja; form akan menampilkan ex.getMessage()
+    private static void validasiData(String name, CharacterType type, int level) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nama tidak boleh kosong");
+        }
+        if (type == null) {
+            throw new IllegalArgumentException("Role harus dipilih");
+        }
+        if (level < LEVEL_MIN || level > LEVEL_MAX) {
+            throw new IllegalArgumentException("Level harus " + LEVEL_MIN + "-" + LEVEL_MAX);
+        }
+        periksaAturanRole(type, level);   // [BARU - TP14 Mini-Challenge] aturan khusus per role, DI LUAR blok if
+    }
+
+    // [BARU - TP14 Mini-Challenge] aturan yang bergantung pada role; dipakai constructor dan setter
+    private static void periksaAturanRole(CharacterType type, int level) {
+        if (type == CharacterType.MAGE && level > LEVEL_MAX_MAGE) {
+            throw new IllegalArgumentException("MAGE tidak boleh level di atas " + LEVEL_MAX_MAGE);
+        }
     }
 
     // ===== HELPER PRIVATE: hanya dipakai internal class ini =====
@@ -53,6 +84,7 @@ public class Character {
     public int getLevel() { return level; }
     public int getHitPoints() { return hitPoints; }
     public int getAttackPower() { return attackPower; }
+    public int getMana() { return mana; }
 
     // ===== SETTER: cara AMAN mengubah atribut, dengan VALIDASI =====
     public void setId(int id) {
@@ -60,55 +92,54 @@ public class Character {
     }
 
     public void setLevel(int level) {
-        if (level < 1) {                       // validasi: level tidak boleh kurang dari 1
-            throw new IllegalArgumentException("Level minimal adalah 1");
+        if (level < LEVEL_MIN || level > LEVEL_MAX) {    // [DIUBAH - TP14] memakai konstanta, batas atas ikut diperiksa
+            throw new IllegalArgumentException("Level harus " + LEVEL_MIN + "-" + LEVEL_MAX);
         }
+        periksaAturanRole(this.type, level);   // [BARU - TP14] aturan role juga berlaku saat level diubah
         this.level = level;
         this.hitPoints = calculateBaseHP();      // statistik dihitung ULANG setiap level berubah
         this.attackPower = calculateBaseAttack();
     }
-        // [BARU - TP3] setter untuk atribut yang sebelumnya belum punya setter
+
     public void setName(String name) {
-        if (name == null || name.trim().isEmpty()) {   // validasi: nama tidak boleh kosong
+        if (name == null || name.trim().isEmpty()) {     // validasi: nama tidak boleh kosong
             throw new IllegalArgumentException("Nama tidak boleh kosong");
         }
-        this.name = name;
+        this.name = name.trim();
     }
 
     public void setType(CharacterType type) {
-        if (type == null) {                            // validasi: jenis karakter harus diisi
-            throw new IllegalArgumentException("Jenis karakter tidak boleh null");
+        if (type == null) {                              // validasi: jenis karakter harus diisi
+            throw new IllegalArgumentException("Role harus dipilih");
         }
         this.type = type;
+        periksaAturanRole(type, this.level);   // [BARU - TP14] role diganti: level yang ada harus tetap sah
     }
 
     public void setHitPoints(int hitPoints) {
-        if (hitPoints < 0) {                           // validasi: HP tidak boleh negatif
+        if (hitPoints < 0) {                             // validasi: HP tidak boleh negatif
             throw new IllegalArgumentException("HP tidak boleh negatif");
         }
         this.hitPoints = hitPoints;
     }
 
     public void setAttackPower(int attackPower) {
-        if (attackPower < 0) {                         // validasi: attack tidak boleh negatif
+        if (attackPower < 0) {                           // validasi: attack tidak boleh negatif
             throw new IllegalArgumentException("Attack tidak boleh negatif");
         }
         this.attackPower = attackPower;
     }
-        // [BARU - TP3 Bagian B] getter mana
-    public int getMana() { return mana; }
 
-    // [BARU - TP3 Bagian B] setter mana dengan validasi
     public void setMana(int mana) {
-        if (mana < 0) {                                // validasi: mana tidak boleh negatif
+        if (mana < 0) {                                  // validasi: mana tidak boleh negatif
             throw new IllegalArgumentException("Mana tidak boleh negatif");
         }
         this.mana = mana;
     }
 
-    // [BARU - TP3 Bagian B] cek apakah karakter masih hidup
+    // cek apakah karakter masih hidup
     public boolean isAlive() {
-        return hitPoints > 0;                          // true kalau HP lebih dari 0
+        return hitPoints > 0;                            // true kalau HP lebih dari 0
     }
 
     // ===== toString(): representasi teks object, berguna untuk debugging =====
@@ -120,25 +151,23 @@ public class Character {
                ", level=" + level +
                ", hp=" + hitPoints +
                ", atk=" + attackPower +
-               ", mana=" + mana + '}';     // [DIUBAH - TP3 Bagian B] tambah mana di output
-    
-    }   // kurung kurawal penutup CLASS Character — pastikan jumlah buka/tutup seimbang!
+               ", mana=" + mana + '}';
+    }
+
     // ===== equals(): membandingkan ISI DATA, bukan alamat memori =====
     // Dua Character dianggap "sama" jika NAMA-nya identik (case-sensitive)
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;                    // optimasi: jika memang object yang sama persis
-        if (!(obj instanceof Character)) return false;    // jika bukan Character, pasti tidak sama
-        Character other = (Character) obj;                // casting aman karena sudah dicek instanceof
-        return this.name.equals(other.name);               // bandingkan isi atribut name (String punya equals sendiri)
+        if (!(obj instanceof Character)) return false;   // jika bukan Character, pasti tidak sama
+        Character other = (Character) obj;               // casting aman karena sudah dicek instanceof
+        return this.name.equals(other.name);             // bandingkan isi atribut name
     }
 
-        // [BARU - TP5] hashCode(): dibuat berpasangan dengan equals()
-    // Dihitung dari atribut yang sama dengan equals(), yaitu name
+    // hashCode(): dibuat berpasangan dengan equals(), dihitung dari atribut yang sama (name)
     @Override
     public int hashCode() {
         return name.hashCode();
     }
-
 
 }

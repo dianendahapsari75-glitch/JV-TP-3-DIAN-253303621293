@@ -17,7 +17,10 @@ public class AppTheme {
     public static final Color WARNA_LATAR = new Color(250, 250, 250);   // latar jendela
     public static final Color WARNA_TEKS = new Color(30, 30, 30);       // warna teks
     public static final Color WARNA_GARIS = new Color(150, 150, 150);   // garis tepi kartu
-
+    // Tambahkan DUA konstanta ini ke AppTheme.java (bagian "Palet warna")
+public static final Color ERROR   = Color.decode("#ff7675"); // merah terang: terbaca di latar gelap
+public static final Color SUCCESS = Color.decode("#55efc4"); // hijau terang untuk pesan berhasil
+ 
     // ===== WARNA KARTU PER ROLE =====
     public static final Color WARNA_WARRIOR = new Color(235, 200, 200);
     public static final Color WARNA_MAGE = new Color(200, 210, 235);
@@ -40,6 +43,7 @@ public class AppTheme {
     public static final int BATAS_LEVEL_PEMULA = 1;    // level <= nilai ini dianggap pemula
     public static final Color WARNA_EMAS = new Color(184, 134, 11);
     public static final Font FONT_KARTU_TEBAL = new Font("SansSerif", Font.BOLD, 14);
+    
 
     // ===== [TP12 Sprint #5] NAMA TAMBAHAN UNTUK MAINWINDOW v0.5 =====
     // Harus berada DI BAWAH konstanta yang ditunjuknya (kalau di atas: error "illegal forward reference")

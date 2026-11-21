@@ -18,11 +18,11 @@ public class Main {
         manager.addCharacter(new Character("Lancelot", CharacterType.WARRIOR, 7));
         manager.addCharacter(new Character("Freya",    CharacterType.ARCHER,  1));
         manager.addCharacter(new Character("Gandalf",  CharacterType.MAGE,    6));
-        manager.addCharacter(new Character("Circe",    CharacterType.MAGE,    2));   // [BARU - Bagian B] karakter ke-8
+        manager.addCharacter(new Character("Circe",    CharacterType.MAGE,    2));
 
         // 2. Jalankan GUI dengan AMAN di Event Dispatch Thread
         SwingUtilities.invokeLater(() -> {
-            MainWindow window = new MainWindow(manager.getAllCharacters());
+            MainWindow window = new MainWindow(manager);   // [TP14] jendela menerima manager (bukan list)
             window.setVisible(true);    // WAJIB: tampilkan jendela
         });
     }

@@ -1,39 +1,26 @@
-# Bagian C - Fitur Analitik findStrongest()
+## TP10 - Tema Tampilan Character Manager (AppTheme)
 
+## Screenshot sebelum dan sesudah
+Sebelum (tampilan polos tanpa tema):
 
-## Method yang dirancang
-Method findStrongest() ditambahkan di class CharacterManager. Method ini mencari karakter dengan nilai attack tertinggi dari semua karakter yang tersimpan, lalu mengembalikannya sebagai satu objek Character. Jika belum ada karakter, method mengembalikan null. Method ini belum dicontohkan di modul, karena getAverageLevel() hanya menghasilkan satu angka rata-rata dan findByType() hanya menyaring berdasarkan tipe.
+![MainWindow v0.3](screenshot/OUTPUT-TP8.png)
 
-## Alasan memilih method ini
-Di class Character, nilai attack dihitung dari level (10 + level * 5), sehingga karakter dengan level tinggi otomatis punya attack tinggi. Karena itu pertanyaan "siapa karakter terkuat" adalah analisis yang wajar untuk sebuah manager. findStrongest() membandingkan data antar karakter, bukan sekadar menghitung atau menyaring. Logikanya ditaruh di CharacterManager, bukan di Main, karena manager yang memegang daftar karakter. Main cukup memanggil method tanpa perlu tahu cara pencariannya.
+Sesudah (v0.4, memakai AppTheme, dengan 7 karakter dan Rata-rata Level 4,9):
 
 ## Penerapan Encapsulation
 1. List characterList bersifat private, sehingga tidak bisa diakses atau diganti dari luar class. findStrongest() hanya membaca list dan tidak mengubah isinya.
 2. Method tidak mengembalikan ArrayList asli, sejalan dengan getAllCharacters() yang juga mengembalikan salinan list.
 3. Method juga tidak mengembalikan objek Character asli yang ada di dalam list. Karena Character punya setter publik seperti setLevel() dan setId(), jika objek aslinya dikembalikan maka kode di luar bisa mengubah data di dalam manager. Karena itu method membuat salinan dengan constructor kedua new Character(id, name, type, level, hitPoints, attackPower). Constructor ini hanya menyalin enam atribut utama tersebut, sedangkan atribut mana tidak ikut disalin dan bernilai 0 pada salinan. Hal ini tidak memengaruhi tujuan method, yaitu menentukan karakter terkuat berdasarkan attack.
-## Dokumentasi Screenshot
 
-### Tampilan Hasil Pengujian CRUD
+## Mengapa warna disimpan di AppTheme, bukan di Character
+Character berada di package model dan tugasnya hanya menyimpan data karakter, sedangkan warna adalah urusan tampilan yang seharusnya berada di package view. Jika warna ditaruh di Character, class model ikut bergantung pada library tampilan (java.awt) dan harus diubah setiap kali desain berganti. Dengan AppTheme, seluruh warna, font, dan border berada di satu file, sehingga mengganti tema cukup mengubah satu tempat dan MainWindow tidak perlu disentuh. Pemisahan ini juga terbukti lewat git diff, yaitu package model tidak berubah sama sekali dibandingkan commit TP 8.
 
-Screenshot hasil pengujian penambahan, pencarian, penghapusan karakter, dan fitur analitik `findStrongest()`:
+## Dua properti tambahan
+1. Tooltip (setToolTipText) berisi mana dan status hidup karakter. Alasannya, kartu sudah memuat nama, tipe, level, HP, dan ATK, sehingga detail tambahan ditaruh di tooltip agar kartu tidak terlalu padat dan tetap mudah dibaca.
+2. Karakter level 1 dinonaktifkan dengan setEnabled(false) sehingga teksnya tampil abu-abu. Alasannya, karakter level 1 adalah pemula yang belum layak dipakai, dan tampilan abu-abu menandainya tanpa perlu menambah teks baru. Batasnya memakai konstanta bernama BATAS_LEVEL_PEMULA di AppTheme.
 
-![Hasil pengujian CRUD](screenshot/CRUD.png)
-
-### Tampilan Output Main
-
-Screenshot hasil pengujian `findStrongest()`, yang menunjukkan Gandalf sebagai karakter dengan attack tertinggi serta membuktikan bahwa perubahan pada objek salinan tidak memengaruhi data karakter asli:
-
-![Output Main](screenshot/output-main-tp5-1.png)
-
-## Penanganan kasus khusus
-a. Jika list kosong, method mengembalikan null agar tidak terjadi error saat mengambil characterList.get(0).
-b. Jika ada dua karakter dengan attack yang sama, karakter yang lebih dulu ditambahkan yang terpilih, karena perbandingan memakai tanda > bukan >=.
-
-## Javadoc
-Method dilengkapi Javadoc yang menjelaskan fungsinya, bahwa hasilnya berupa salinan, dan nilai kembaliannya (@return).
-
-## Pengujian
-Di Main, findStrongest() dipanggil setelah Athena dihapus dan Gandalf serta Freya ditambahkan. Hasilnya Gandalf (level 6, attack 40), yang lebih kuat dari Arjuna (level 5, attack 35), Freya (level 4, attack 30), dan Merlin (level 3, attack 25). Level salinan kemudian diubah menjadi 99, tetapi level Gandalf di dalam manager tetap 6, sehingga terbukti objek asli tidak ikut berubah. Pada CharacterManager yang kosong, method mengembalikan null.
+## Mini-Challenge
+Karakter dengan level 5 ke atas tampil dengan teks emas dan tebal. Batas level disimpan di konstanta bernama BATAS_LEVEL_TINGGI di AppTheme, sehingga angka 5 tidak tertulis langsung di MainWindow dan mudah diubah di satu tempat.
 
 ## Bagian D
-Google Docs: [Klik di sini](https://docs.google.com/document/d/1QXR0eMXxgXzKj5QscEK41Qgux_qik8Ii55qplsQObeM/edit?usp=sharing)
+Google Docs: [Klik di sini](https://docs.google.com/document/d/1LQiuIeGG7x2rfd6hcrVvuJs4YSeTAgvtn638HeK3M8Y/edit?usp=sharing)

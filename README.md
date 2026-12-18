@@ -11,6 +11,19 @@ Di class Character, nilai attack dihitung dari level (10 + level * 5), sehingga 
 1. List characterList bersifat private, sehingga tidak bisa diakses atau diganti dari luar class. findStrongest() hanya membaca list dan tidak mengubah isinya.
 2. Method tidak mengembalikan ArrayList asli, sejalan dengan getAllCharacters() yang juga mengembalikan salinan list.
 3. Method juga tidak mengembalikan objek Character asli yang ada di dalam list. Karena Character punya setter publik seperti setLevel() dan setId(), jika objek aslinya dikembalikan maka kode di luar bisa mengubah data di dalam manager. Karena itu method membuat salinan dengan constructor kedua new Character(id, name, type, level, hitPoints, attackPower). Constructor ini hanya menyalin enam atribut utama tersebut, sedangkan atribut mana tidak ikut disalin dan bernilai 0 pada salinan. Hal ini tidak memengaruhi tujuan method, yaitu menentukan karakter terkuat berdasarkan attack.
+## Dokumentasi Screenshot
+
+### Tampilan Hasil Pengujian CRUD
+
+Screenshot hasil pengujian penambahan, pencarian, penghapusan karakter, dan fitur analitik `findStrongest()`:
+
+![Hasil pengujian CRUD](screenshot/CRUD.png)
+
+### Tampilan Output Main
+
+Screenshot hasil pengujian `findStrongest()`, yang menunjukkan Gandalf sebagai karakter dengan attack tertinggi serta membuktikan bahwa perubahan pada objek salinan tidak memengaruhi data karakter asli:
+
+![Output Main](screenshot/output-main-tp5-1.png)
 
 ## Penanganan kasus khusus
 a. Jika list kosong, method mengembalikan null agar tidak terjadi error saat mengambil characterList.get(0).
